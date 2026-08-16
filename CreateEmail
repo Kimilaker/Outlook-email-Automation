@@ -1,0 +1,63 @@
+
+Sub ExcelToOutlookSR()
+    Dim mApp As Object
+    Dim mMail As Object
+    Dim SendToMail As String
+    Dim MailSubject As String
+    Dim mMailBody As String
+    Dim r As Range
+    Dim col As Integer
+    Dim ToEmails As String
+    Dim CcEmails As String
+
+    For Each r In Selection
+        ' Initialize the "To" and "CC" fields as empty
+        ToEmails = ""
+        CcEmails = ""
+
+        ' Loop through columns B to H to gather email addresses for "To"
+        For col = 2 To 7 ' Columns B (2) to H (7)
+            If Not IsEmpty(r.Cells(1, col)) Then
+                If ToEmails <> "" Then
+                    ToEmails = ToEmails & ";"
+                End If
+                ToEmails = ToEmails & r.Cells(1, col)
+            End If
+        Next col
+
+        ' Loop through columns L to Q to gather email addresses for "CC"
+        For col = 12 To 17 ' Columns L (12) to Q (17)
+            If Not IsEmpty(r.Cells(1, col)) Then
+                If CcEmails <> "" Then
+                    CcEmails = CcEmails & ";"
+                End If
+                CcEmails = CcEmails & r.Cells(1, col)
+            End If
+        Next col
+
+        ' Skip this row if no email addresses are found in columns B to H
+        If ToEmails = "" Then
+            GoTo SkipRow
+        End If
+
+        MailSubject = Range("J" & r.Row) ' Email Subject
+        mMailBody = Range("K" & r.Row)  ' Email Body
+
+        Set mApp = CreateObject("Outlook.Application")
+        Set mMail = mApp.CreateItem(0)
+
+        With mMail
+            .To = ToEmails ' Add the compiled list of email addresses
+            .CC = CcEmails ' Add the compiled list of CC email addresses
+            .BCC = Range("I" & r.Row)
+            .Subject = MailSubject
+            .Body = mMailBody
+            .Display
+        End With
+
+SkipRow:
+        ' Move to the next row in the selection
+    Next r
+End Sub
+
+
